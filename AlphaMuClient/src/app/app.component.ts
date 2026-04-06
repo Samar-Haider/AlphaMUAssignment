@@ -95,10 +95,43 @@ export class AppComponent implements OnInit {
         return 'Unable to reach the API. Make sure the API is running.';
       }
 
+      if (error.status === 400 && error.error) {
+        const message = this.extractValidationMessage(error.error);
+        if (message) {
+          return message;
+        }
+      }
+
       return `Request failed (${error.status}). ${error.statusText || 'Please try again.'}`;
     }
 
     return 'Something went wrong. Please try again.';
+  }
+
+  private extractValidationMessage(payload: unknown): string | null {
+    if (!payload || typeof payload !== 'object') {
+      return null;
+    }
+
+    const payloadRecord = payload as Record<string, unknown>;
+    const title = typeof payloadRecord['title'] === 'string' ? payloadRecord['title'] : '';
+    const detail = typeof payloadRecord['detail'] === 'string' ? payloadRecord['detail'] : '';
+
+    if (detail) {
+      return detail;
+    }
+
+    const errors = payloadRecord['errors'];
+    if (!errors || typeof errors !== 'object') {
+      return title || null;
+    }
+
+    const errorValues = Object.values(errors as Record<string, unknown>);
+    const firstMessage = errorValues
+      .flatMap((value) => (Array.isArray(value) ? value : []))
+      .find((value) => typeof value === 'string');
+
+    return typeof firstMessage === 'string' ? firstMessage : title || null;
   }
 }
 
