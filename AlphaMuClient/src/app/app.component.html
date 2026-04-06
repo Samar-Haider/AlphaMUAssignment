@@ -1,0 +1,101 @@
+<div class="page">
+  <header class="page__header">
+    <h1>Vehicle Inventory</h1>
+    <p>Load vehicles from the API and add a new one below.</p>
+  </header>
+
+  <section class="panel">
+    <div class="panel__header">
+      <h2>Vehicles</h2>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert" role="alert">
+      {{ errorMessage }}
+    </div>
+
+    <div class="table-wrap" *ngIf="vehicles.length; else emptyState">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Make</th>
+            <th scope="col">Model</th>
+            <th scope="col">Year</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let vehicle of vehicles">
+            <td>{{ vehicle.make }}</td>
+            <td>{{ vehicle.model }}</td>
+            <td>{{ vehicle.year }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #emptyState>
+      <p class="muted">No vehicles yet. Add the first one below.</p>
+    </ng-template>
+  </section>
+
+  <section class="panel">
+    <h2>Add a vehicle</h2>
+    <form #vehicleForm="ngForm" (ngSubmit)="addVehicle(vehicleForm)" novalidate>
+      <div class="form-grid">
+        <label class="field">
+          <span>Make</span>
+          <input
+            type="text"
+            name="make"
+            required
+            pattern=".*\S.*"
+            [attr.maxlength]="maxTextLength"
+            [(ngModel)]="form.make"
+            #make="ngModel"
+          />
+          <small class="hint">Max {{ maxTextLength }} characters.</small>
+          <small class="error" *ngIf="make.invalid && (make.dirty || make.touched)">
+            Make is required.
+          </small>
+        </label>
+
+        <label class="field">
+          <span>Model</span>
+          <input
+            type="text"
+            name="model"
+            required
+            pattern=".*\S.*"
+            [attr.maxlength]="maxTextLength"
+            [(ngModel)]="form.model"
+            #model="ngModel"
+          />
+          <small class="hint">Max {{ maxTextLength }} characters.</small>
+          <small class="error" *ngIf="model.invalid && (model.dirty || model.touched)">
+            Model is required.
+          </small>
+        </label>
+
+        <label class="field">
+          <span>Year</span>
+          <input
+            type="number"
+            name="year"
+            required
+            [attr.min]="minYear"
+            [attr.max]="maxYear"
+            [(ngModel)]="form.year"
+            #year="ngModel"
+          />
+          <small class="hint">{{ minYear }} - {{ maxYear }}</small>
+          <small class="error" *ngIf="year.invalid && (year.dirty || year.touched)">
+            Enter a valid year.
+          </small>
+        </label>
+      </div>
+
+      <button type="submit" class="button" [disabled]="vehicleForm.invalid || isSaving">
+        {{ isSaving ? 'Saving...' : 'Add vehicle' }}
+      </button>
+    </form>
+  </section>
+</div>
